@@ -1,5 +1,7 @@
 # hanzoai/k8s
 
+[![Open in Hanzo](https://hanzo.app/badges/open-in-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/hanzoai/k8s&ref=main&action=open) [![Edit with Hanzo](https://hanzo.app/badges/edit-with-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/hanzoai/k8s&ref=main&action=edit) [![Deploy with Hanzo](https://hanzo.app/badges/deploy-with-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/hanzoai/k8s&ref=main&action=deploy)
+
 The one Hanzo Kubernetes service. `/v1/k8s` is the whole API, and it is a **cluster
 registry** plus a scoped manager over whichever cluster an org's resources live on.
 
