@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // This file is the adversarial suite. Every test in it is written from the attacker's

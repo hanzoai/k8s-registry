@@ -38,7 +38,7 @@
 // shape that saves lines.
 package ops
 
-//go:generate go run github.com/zap-proto/zip/cmd/zipdoc
+//go:generate go run zap-proto.io/zip/cmd/zipdoc
 
 import (
 	"context"
@@ -46,7 +46,7 @@ import (
 	"fmt"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 
 	"github.com/hanzoai/k8s/plane"
 	"github.com/hanzoai/k8s/registry"
@@ -68,193 +68,193 @@ func (o Ops) Mount(app *zip.App) {
 	p := app.Peer()
 
 	// ---- clusters — the registry ------------------------------------------
-	zip.Get(app, "/v1/k8s/clusters", o.listClusters,
+	app.Get("/v1/k8s/clusters", o.listClusters,
 		zip.WithOperationID(plane.ClustersList), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/clusters/list", o.listClusters,
+	p.Post("/k8s/clusters/list", o.listClusters,
 		zip.WithOperationID(plane.ClustersList))
 
-	zip.Post(app, "/v1/k8s/clusters", o.registerCluster,
+	app.Post("/v1/k8s/clusters", o.registerCluster,
 		zip.WithOperationID(plane.ClustersRegister), zip.WithTags("k8s"), zip.WithStatus(201))
-	zip.Post(p, "/k8s/clusters/register", o.registerCluster,
+	p.Post("/k8s/clusters/register", o.registerCluster,
 		zip.WithOperationID(plane.ClustersRegister))
 
-	zip.Get(app, "/v1/k8s/clusters/:cluster", o.getCluster,
+	app.Get("/v1/k8s/clusters/:cluster", o.getCluster,
 		zip.WithOperationID(plane.ClustersGet), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/clusters/get", o.getCluster,
+	p.Post("/k8s/clusters/get", o.getCluster,
 		zip.WithOperationID(plane.ClustersGet))
 
-	zip.Delete(app, "/v1/k8s/clusters/:cluster", o.deregisterCluster,
+	app.Delete("/v1/k8s/clusters/:cluster", o.deregisterCluster,
 		zip.WithOperationID(plane.ClustersDeregister), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/clusters/deregister", o.deregisterCluster,
+	p.Post("/k8s/clusters/deregister", o.deregisterCluster,
 		zip.WithOperationID(plane.ClustersDeregister))
 
-	zip.Get(app, "/v1/k8s/clusters/:cluster/status", o.clusterStatus,
+	app.Get("/v1/k8s/clusters/:cluster/status", o.clusterStatus,
 		zip.WithOperationID(plane.ClustersStatus), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/clusters/status", o.clusterStatus,
+	p.Post("/k8s/clusters/status", o.clusterStatus,
 		zip.WithOperationID(plane.ClustersStatus))
 
 	// ---- nodes -------------------------------------------------------------
-	zip.Get(app, "/v1/k8s/nodes", o.listNodes,
+	app.Get("/v1/k8s/nodes", o.listNodes,
 		zip.WithOperationID(plane.NodesList), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/nodes/list", o.listNodes,
+	p.Post("/k8s/nodes/list", o.listNodes,
 		zip.WithOperationID(plane.NodesList))
 
-	zip.Get(app, "/v1/k8s/nodes/volume-stats", o.nodeVolumeStats,
+	app.Get("/v1/k8s/nodes/volume-stats", o.nodeVolumeStats,
 		zip.WithOperationID(plane.NodesVolumeStats), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/nodes/volume-stats", o.nodeVolumeStats,
+	p.Post("/k8s/nodes/volume-stats", o.nodeVolumeStats,
 		zip.WithOperationID(plane.NodesVolumeStats))
 
-	zip.Post(app, "/v1/k8s/nodes/:node/cordon", o.cordonNode,
+	app.Post("/v1/k8s/nodes/:node/cordon", o.cordonNode,
 		zip.WithOperationID(plane.NodesCordon), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/nodes/cordon", o.cordonNode,
+	p.Post("/k8s/nodes/cordon", o.cordonNode,
 		zip.WithOperationID(plane.NodesCordon))
 
 	// ---- namespaces --------------------------------------------------------
-	zip.Get(app, "/v1/k8s/namespaces", o.listNamespaces,
+	app.Get("/v1/k8s/namespaces", o.listNamespaces,
 		zip.WithOperationID(plane.NamespacesList), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/namespaces/list", o.listNamespaces,
+	p.Post("/k8s/namespaces/list", o.listNamespaces,
 		zip.WithOperationID(plane.NamespacesList))
 
-	zip.Post(app, "/v1/k8s/namespaces", o.ensureNamespace,
+	app.Post("/v1/k8s/namespaces", o.ensureNamespace,
 		zip.WithOperationID(plane.NamespacesEnsure), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/namespaces/ensure", o.ensureNamespace,
+	p.Post("/k8s/namespaces/ensure", o.ensureNamespace,
 		zip.WithOperationID(plane.NamespacesEnsure))
 
-	zip.Get(app, "/v1/k8s/namespaces/:namespace", o.getNamespace,
+	app.Get("/v1/k8s/namespaces/:namespace", o.getNamespace,
 		zip.WithOperationID(plane.NamespacesGet), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/namespaces/get", o.getNamespace,
+	p.Post("/k8s/namespaces/get", o.getNamespace,
 		zip.WithOperationID(plane.NamespacesGet))
 
-	zip.Delete(app, "/v1/k8s/namespaces/:namespace", o.deleteNamespace,
+	app.Delete("/v1/k8s/namespaces/:namespace", o.deleteNamespace,
 		zip.WithOperationID(plane.NamespacesDelete), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/namespaces/delete", o.deleteNamespace,
+	p.Post("/k8s/namespaces/delete", o.deleteNamespace,
 		zip.WithOperationID(plane.NamespacesDelete))
 
 	// ---- pods --------------------------------------------------------------
-	zip.Get(app, "/v1/k8s/pods", o.listPods,
+	app.Get("/v1/k8s/pods", o.listPods,
 		zip.WithOperationID(plane.PodsList), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/pods/list", o.listPods,
+	p.Post("/k8s/pods/list", o.listPods,
 		zip.WithOperationID(plane.PodsList))
 
-	zip.Get(app, "/v1/k8s/pods/:namespace/:pod/logs", o.podLogs,
+	app.Get("/v1/k8s/pods/:namespace/:pod/logs", o.podLogs,
 		zip.WithOperationID(plane.PodsLogs), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/pods/logs", o.podLogs,
+	p.Post("/k8s/pods/logs", o.podLogs,
 		zip.WithOperationID(plane.PodsLogs))
 
 	// ---- volumes -----------------------------------------------------------
-	zip.Get(app, "/v1/k8s/volumes/claims", o.listClaims,
+	app.Get("/v1/k8s/volumes/claims", o.listClaims,
 		zip.WithOperationID(plane.VolumesListClaims), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/volumes/list-claims", o.listClaims,
+	p.Post("/k8s/volumes/list-claims", o.listClaims,
 		zip.WithOperationID(plane.VolumesListClaims))
 
-	zip.Get(app, "/v1/k8s/volumes/persistent", o.listPersistentVolumes,
+	app.Get("/v1/k8s/volumes/persistent", o.listPersistentVolumes,
 		zip.WithOperationID(plane.VolumesListPersistent), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/volumes/list-persistent", o.listPersistentVolumes,
+	p.Post("/k8s/volumes/list-persistent", o.listPersistentVolumes,
 		zip.WithOperationID(plane.VolumesListPersistent))
 
-	zip.Post(app, "/v1/k8s/volumes/claims", o.ensureClaim,
+	app.Post("/v1/k8s/volumes/claims", o.ensureClaim,
 		zip.WithOperationID(plane.VolumesEnsureClaim), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/volumes/ensure-claim", o.ensureClaim,
+	p.Post("/k8s/volumes/ensure-claim", o.ensureClaim,
 		zip.WithOperationID(plane.VolumesEnsureClaim))
 
-	zip.Post(app, "/v1/k8s/volumes/claims/:namespace/:name/expand", o.expandClaim,
+	app.Post("/v1/k8s/volumes/claims/:namespace/:name/expand", o.expandClaim,
 		zip.WithOperationID(plane.VolumesExpandClaim), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/volumes/expand-claim", o.expandClaim,
+	p.Post("/k8s/volumes/expand-claim", o.expandClaim,
 		zip.WithOperationID(plane.VolumesExpandClaim))
 
 	// ---- workloads ---------------------------------------------------------
-	zip.Get(app, "/v1/k8s/workloads/deployments", o.listDeployments,
+	app.Get("/v1/k8s/workloads/deployments", o.listDeployments,
 		zip.WithOperationID(plane.WorkloadsListDeployments), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/workloads/list-deployments", o.listDeployments,
+	p.Post("/k8s/workloads/list-deployments", o.listDeployments,
 		zip.WithOperationID(plane.WorkloadsListDeployments))
 
-	zip.Get(app, "/v1/k8s/workloads/deployments/:namespace/:name", o.getDeployment,
+	app.Get("/v1/k8s/workloads/deployments/:namespace/:name", o.getDeployment,
 		zip.WithOperationID(plane.WorkloadsGetDeployment), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/workloads/get-deployment", o.getDeployment,
+	p.Post("/k8s/workloads/get-deployment", o.getDeployment,
 		zip.WithOperationID(plane.WorkloadsGetDeployment))
 
-	zip.Get(app, "/v1/k8s/workloads/replicasets", o.listReplicaSets,
+	app.Get("/v1/k8s/workloads/replicasets", o.listReplicaSets,
 		zip.WithOperationID(plane.WorkloadsListReplicaSets), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/workloads/list-replicasets", o.listReplicaSets,
+	p.Post("/k8s/workloads/list-replicasets", o.listReplicaSets,
 		zip.WithOperationID(plane.WorkloadsListReplicaSets))
 
-	zip.Get(app, "/v1/k8s/workloads/statefulsets", o.listStatefulSets,
+	app.Get("/v1/k8s/workloads/statefulsets", o.listStatefulSets,
 		zip.WithOperationID(plane.WorkloadsListStatefulSets), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/workloads/list-statefulsets", o.listStatefulSets,
+	p.Post("/k8s/workloads/list-statefulsets", o.listStatefulSets,
 		zip.WithOperationID(plane.WorkloadsListStatefulSets))
 
-	zip.Get(app, "/v1/k8s/workloads/services", o.listServices,
+	app.Get("/v1/k8s/workloads/services", o.listServices,
 		zip.WithOperationID(plane.WorkloadsListServices), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/workloads/list-services", o.listServices,
+	p.Post("/k8s/workloads/list-services", o.listServices,
 		zip.WithOperationID(plane.WorkloadsListServices))
 
-	zip.Get(app, "/v1/k8s/workloads/ingresses", o.listIngresses,
+	app.Get("/v1/k8s/workloads/ingresses", o.listIngresses,
 		zip.WithOperationID(plane.WorkloadsListIngresses), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/workloads/list-ingresses", o.listIngresses,
+	p.Post("/k8s/workloads/list-ingresses", o.listIngresses,
 		zip.WithOperationID(plane.WorkloadsListIngresses))
 
-	zip.Get(app, "/v1/k8s/workloads/events", o.listEvents,
+	app.Get("/v1/k8s/workloads/events", o.listEvents,
 		zip.WithOperationID(plane.WorkloadsListEvents), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/workloads/list-events", o.listEvents,
+	p.Post("/k8s/workloads/list-events", o.listEvents,
 		zip.WithOperationID(plane.WorkloadsListEvents))
 
-	zip.Get(app, "/v1/k8s/workloads/configmaps", o.listConfigMaps,
+	app.Get("/v1/k8s/workloads/configmaps", o.listConfigMaps,
 		zip.WithOperationID(plane.WorkloadsListConfigMaps), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/workloads/list-configmaps", o.listConfigMaps,
+	p.Post("/k8s/workloads/list-configmaps", o.listConfigMaps,
 		zip.WithOperationID(plane.WorkloadsListConfigMaps))
 
 	// ---- jobs --------------------------------------------------------------
-	zip.Post(app, "/v1/k8s/jobs", o.createJob,
+	app.Post("/v1/k8s/jobs", o.createJob,
 		zip.WithOperationID(plane.JobsCreate), zip.WithTags("k8s"), zip.WithStatus(201))
-	zip.Post(p, "/k8s/jobs/create", o.createJob,
+	p.Post("/k8s/jobs/create", o.createJob,
 		zip.WithOperationID(plane.JobsCreate))
 
-	zip.Get(app, "/v1/k8s/jobs", o.listJobs,
+	app.Get("/v1/k8s/jobs", o.listJobs,
 		zip.WithOperationID(plane.JobsList), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/jobs/list", o.listJobs,
+	p.Post("/k8s/jobs/list", o.listJobs,
 		zip.WithOperationID(plane.JobsList))
 
-	zip.Get(app, "/v1/k8s/jobs/:namespace/:name", o.getJob,
+	app.Get("/v1/k8s/jobs/:namespace/:name", o.getJob,
 		zip.WithOperationID(plane.JobsGet), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/jobs/get", o.getJob,
+	p.Post("/k8s/jobs/get", o.getJob,
 		zip.WithOperationID(plane.JobsGet))
 
 	// ---- resources — the closed kind set -----------------------------------
-	zip.Get(app, "/v1/k8s/resources", o.listResources,
+	app.Get("/v1/k8s/resources", o.listResources,
 		zip.WithOperationID(plane.ResourcesList), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/resources/list", o.listResources,
+	p.Post("/k8s/resources/list", o.listResources,
 		zip.WithOperationID(plane.ResourcesList))
 
-	zip.Get(app, "/v1/k8s/resources/watch", o.watchResources,
+	app.Get("/v1/k8s/resources/watch", o.watchResources,
 		zip.WithOperationID(plane.ResourcesWatch), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/resources/watch", o.watchResources,
+	p.Post("/k8s/resources/watch", o.watchResources,
 		zip.WithOperationID(plane.ResourcesWatch))
 
-	zip.Put(app, "/v1/k8s/resources", o.applyResource,
+	app.Put("/v1/k8s/resources", o.applyResource,
 		zip.WithOperationID(plane.ResourcesApply), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/resources/apply", o.applyResource,
+	p.Post("/k8s/resources/apply", o.applyResource,
 		zip.WithOperationID(plane.ResourcesApply))
 
-	zip.Get(app, "/v1/k8s/resources/:kind/:namespace/:name", o.getResource,
+	app.Get("/v1/k8s/resources/:kind/:namespace/:name", o.getResource,
 		zip.WithOperationID(plane.ResourcesGet), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/resources/get", o.getResource,
+	p.Post("/k8s/resources/get", o.getResource,
 		zip.WithOperationID(plane.ResourcesGet))
 
-	zip.Delete(app, "/v1/k8s/resources/:kind/:namespace/:name", o.deleteResource,
+	app.Delete("/v1/k8s/resources/:kind/:namespace/:name", o.deleteResource,
 		zip.WithOperationID(plane.ResourcesDelete), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/resources/delete", o.deleteResource,
+	p.Post("/k8s/resources/delete", o.deleteResource,
 		zip.WithOperationID(plane.ResourcesDelete))
 
 	// ---- access ------------------------------------------------------------
-	zip.Post(app, "/v1/k8s/access/can", o.can,
+	app.Post("/v1/k8s/access/can", o.can,
 		zip.WithOperationID(plane.AccessCan), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/access/can", o.can,
+	p.Post("/k8s/access/can", o.can,
 		zip.WithOperationID(plane.AccessCan))
 
 	// ---- metrics -----------------------------------------------------------
-	zip.Get(app, "/v1/k8s/metrics/pods", o.podMetrics,
+	app.Get("/v1/k8s/metrics/pods", o.podMetrics,
 		zip.WithOperationID(plane.MetricsPods), zip.WithTags("k8s"))
-	zip.Post(p, "/k8s/metrics/pods", o.podMetrics,
+	p.Post("/k8s/metrics/pods", o.podMetrics,
 		zip.WithOperationID(plane.MetricsPods))
 }
 

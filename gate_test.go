@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 
 	"github.com/hanzoai/k8s/ops"
 	"github.com/hanzoai/k8s/registry"
@@ -151,10 +151,10 @@ func TestProseReachesBothProjections(t *testing.T) {
 		if len(src) == 0 {
 			t.Fatalf("%s/zipdoc_gen.go is empty", dir)
 		}
-		if !strings.Contains(readFile(t, filepath.Join(dir, "ops.go")), "//go:generate go run github.com/zap-proto/zip/cmd/zipdoc") {
+		if !strings.Contains(readFile(t, filepath.Join(dir, "ops.go")), "//go:generate go run zap-proto.io/zip/cmd/zipdoc") {
 			t.Fatalf("%s is missing the zipdoc directive, so its prose reaches neither projection", dir)
 		}
-		sh(t, "go", "run", "github.com/zap-proto/zip/cmd/zipdoc", "-check", "./"+dir)
+		sh(t, "go", "run", "zap-proto.io/zip/cmd/zipdoc", "-check", "./"+dir)
 	}
 
 	// And the prose is actually THERE, in both projections, for every op. A directive

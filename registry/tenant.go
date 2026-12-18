@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Tenant is the org this call may act for, or a refusal.

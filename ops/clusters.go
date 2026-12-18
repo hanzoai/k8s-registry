@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 
 	"github.com/hanzoai/k8s/plane"
 )

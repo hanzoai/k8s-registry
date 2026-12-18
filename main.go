@@ -30,8 +30,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/middleware"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/middleware"
 
 	"github.com/hanzoai/k8s/ops"
 	"github.com/hanzoai/k8s/registry"
@@ -56,7 +56,7 @@ func main() {
 
 func run() error {
 	app := zip.New(zip.Config{AppName: name})
-	app.Use(middleware.Recover(), middleware.RequestID(), middleware.Logger(app.Logger()))
+	app.Use(middleware.Recover(), middleware.RequestID())
 
 	// The store is the KMS peer over the call plane. It is constructed, not dialed:
 	// zip.Ask dials lazily on first use, so nothing here touches a peer before the
